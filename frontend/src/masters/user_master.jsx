@@ -18,7 +18,7 @@ const UserMaster = () => {
     const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
     const token = localStorage.getItem('token');
     const username = localStorage.getItem('username');
-    const API_URL = 'https://ticket-management-ten.vercel.app/';
+    const API_URL = 'http://localhost:3000/';
 
     useEffect(() => {
         fetchUserData();
@@ -373,44 +373,46 @@ const UserMaster = () => {
                     </div>
                 </div>
                 
-                <DataTable
-                    columns={columns}
-                    data={filteredItems}
-                    pagination
-                    paginationPerPage={10}
-                    paginationRowsPerPageOptions={[10, 20, 30, 40, 50]}
-                    paginationResetDefaultPage={resetPaginationToggle}
-                    subHeader={false}
-                    persistTableHead
-                    highlightOnHover
-                    pointerOnHover
-                    responsive
-                    striped
-                    progressPending={loading}
-                    progressComponent={
-                        <div className="flex justify-center items-center h-64">
-                            <LoadingSpinner />
-                        </div>
-                    }
-                    noDataComponent={
-                        <div className="flex justify-center items-center h-64 text-gray-500">
-                            No records to display
-                        </div>
-                    }
-                    customStyles={{
-                        headRow: {
-                            style: {
-                                backgroundColor: '#f3f4f6',
-                                color: '#374151',
+                <div className="overflow-y-auto max-h-[calc(100vh-250px)]">
+                    <DataTable
+                        columns={columns}
+                        data={filteredItems}
+                        pagination
+                        paginationPerPage={10}
+                        paginationRowsPerPageOptions={[10, 20, 30, 40, 50]}
+                        paginationResetDefaultPage={resetPaginationToggle}
+                        subHeader={false}
+                        persistTableHead
+                        highlightOnHover
+                        pointerOnHover
+                        responsive
+                        striped
+                        progressPending={loading}
+                        progressComponent={
+                            <div className="flex justify-center items-center h-64">
+                                <LoadingSpinner />
+                            </div>
+                        }
+                        noDataComponent={
+                            <div className="flex justify-center items-center h-64 text-gray-500">
+                                No records to display
+                            </div>
+                        }
+                        customStyles={{
+                            headRow: {
+                                style: {
+                                    backgroundColor: '#f3f4f6',
+                                    color: '#374151',
+                                },
                             },
-                        },
-                        rows: {
-                            style: {
-                                minHeight: '72px',
+                            rows: {
+                                style: {
+                                    minHeight: '72px',
+                                },
                             },
-                        },
-                    }}
-                />
+                        }}
+                    />
+                </div>
 
                 <UserForm 
                     isOpen={isPopupOpen} 

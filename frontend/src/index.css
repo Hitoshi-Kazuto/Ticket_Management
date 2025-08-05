@@ -11,6 +11,11 @@
     }
   }
   
+  html, body {
+    height: 100vh;
+    overflow: hidden;
+  }
+  
   .animate-spin-slow {
     animation: spin-slow 2s linear infinite;
   }

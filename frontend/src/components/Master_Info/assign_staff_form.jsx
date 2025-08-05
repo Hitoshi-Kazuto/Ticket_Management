@@ -3,7 +3,7 @@ import axios from 'axios';
 
 const AssignStaffPopup = ({ isOpen, ticket, onClose, onSubmit, dropdownValues }) => {
     const username = localStorage.getItem('username');
-    const API_URL = 'https://ticket-management-ten.vercel.app/';
+    const API_URL = 'http://localhost:3000/';
     const [formData, setFormData] = useState({
         Ticket_Id: '',
         Requested_by: '',
@@ -24,6 +24,7 @@ const AssignStaffPopup = ({ isOpen, ticket, onClose, onSubmit, dropdownValues })
         Update_Description: '',
         Technical_Description: ''
     });
+    const [error, setError] = useState('');
 
     useEffect(() => {
         if (ticket) {
@@ -56,13 +57,22 @@ const AssignStaffPopup = ({ isOpen, ticket, onClose, onSubmit, dropdownValues })
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const success = await onSubmit({
-            Assigned_Staff: formData.Assigned_Staff,
-            Category: formData.Category,
-            Status: formData.Status
-        });
-        if (success) {
-            onClose();
+        try {
+            if (!formData.Assigned_Staff) {
+                setError('Please select a staff member to assign');
+                return;
+            }
+            const success = await onSubmit({
+                Assigned_Staff: formData.Assigned_Staff,
+                Category: formData.Category,
+                Status: formData.Status
+            });
+            if (success) {
+                onClose();
+            }
+        } catch (err) {
+            setError('Failed to assign staff. Please try again.');
+            console.error('Error submitting form:', err);
         }
     };
 
@@ -233,6 +243,7 @@ const AssignStaffPopup = ({ isOpen, ticket, onClose, onSubmit, dropdownValues })
                             </select>
                         </div>
                     </div>
+                    {error && <div className="text-red-500 mb-4">{error}</div>}
                     <hr className='px-3 mb-4 my-4'></hr>
                     <div className="flex justify-end">
                         <button
@@ -243,7 +254,6 @@ const AssignStaffPopup = ({ isOpen, ticket, onClose, onSubmit, dropdownValues })
                         </button>
                     </div>
                 </form>
-                {/* {error && <div className="text-red-700 mt-4">{error}</div>} */}
             </div>
         </div>
     );
