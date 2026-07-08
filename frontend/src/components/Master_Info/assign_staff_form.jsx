@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../../config';
 
 const AssignStaffPopup = ({ isOpen, ticket, onClose, onSubmit, dropdownValues }) => {
     const username = localStorage.getItem('username');
-    const API_URL = 'http://localhost:3000/';
     const [formData, setFormData] = useState({
         Ticket_Id: '',
         Requested_by: '',

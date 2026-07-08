@@ -7,6 +7,7 @@ import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import LoadingSpinner from '../components/Hooks/spinnerComponent';
 import DataTable from 'react-data-table-component';
+import { API_URL } from '../config';
 
 const TicketMaster = () => {
     const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -27,7 +28,6 @@ const TicketMaster = () => {
         usernames: [],
         requested_by: [],
     });
-    const API_URL = 'http://localhost:3000/';
     const [updatesLoading, setUpdatesLoading] = useState(false);
     const [statusDropdownFilter, setStatusDropdownFilter] = useState('');
     const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
@@ -171,7 +171,7 @@ const TicketMaster = () => {
                     }
                 }
             );
-            
+
             if (updatesResponse.data && updatesResponse.data.success && Array.isArray(updatesResponse.data.updates)) {
                 setUpdates(updatesResponse.data.updates);
             } else {
@@ -211,7 +211,7 @@ const TicketMaster = () => {
                     }
                 }
             );
-            
+
             if (response.data.success) {
                 fetchDataBasedOnRoles();
                 alert('Ticket withdrawn successfully');
@@ -301,15 +301,15 @@ const TicketMaster = () => {
             cell: row => (
                 <div className="flex">
                     {(row.status !== 'Closed' && row.status !== 'Resolved' && row.status !== 'Withdrawn') && row.requested_by === getUsername() && (
-                          <button
-                              title='Withdraw'
-                              onClick={(e) => handleWithdraw(e, row.ticket_id)}
-                              className="text-gray-700 hover:text-yellow-700 transition-colors duration-200 ml-2"
-                          >
-                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-10 h-10">
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
-                              </svg>
-                          </button>
+                        <button
+                            title='Withdraw'
+                            onClick={(e) => handleWithdraw(e, row.ticket_id)}
+                            className="text-gray-700 hover:text-yellow-700 transition-colors duration-200 ml-2"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-10 h-10">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+                            </svg>
+                        </button>
                     )}
                 </div>
             ),
@@ -320,7 +320,7 @@ const TicketMaster = () => {
     const filteredItems = useMemo(() => {
         return Tickets.filter(item => {
             const searchText = filterText.toLowerCase();
-    
+
             // List all fields you want to search
             const fieldsToSearch = [
                 item.title,
@@ -332,16 +332,16 @@ const TicketMaster = () => {
                 item.category, // add/remove fields as needed
                 item.software_name
             ];
-    
+
             // Check if any field contains the search text
             const matchesFilter = fieldsToSearch.some(field =>
                 field && field.toString().toLowerCase().includes(searchText)
             );
-    
-            const matchesStatus = statusFilter === 'all' || 
-                (statusFilter === 'critical' && item.priority === 'Critical') || 
-                (statusFilter === 'high' && item.priority === 'High') || 
-                (statusFilter === 'medium' && item.priority === 'Medium') || 
+
+            const matchesStatus = statusFilter === 'all' ||
+                (statusFilter === 'critical' && item.priority === 'Critical') ||
+                (statusFilter === 'high' && item.priority === 'High') ||
+                (statusFilter === 'medium' && item.priority === 'Medium') ||
                 (statusFilter === 'low' && item.priority === 'Low');
             const matchesDropdown = statusDropdownFilter === '' || item.status === statusDropdownFilter;
             const isNotWithdrawn = item.status !== 'Withdraw';
@@ -361,279 +361,295 @@ const TicketMaster = () => {
     return (
         <div>
             <Home />
-            <div className="overflow-x-auto shadow-md absolute right-0 w-5/6 px-6 py-3">
-                <div className="flex justify-between items-center mb-4">
-                    <p className='text-2xl font-bold text-gray-700'>Ticket Management</p>
-                    <div className="flex items-center gap-8">
-                        <div className="flex items-center gap-3">
-                <input
-                    type="text"
-                                value={filterText}
-                                onChange={e => setFilterText(e.target.value)}
-                                placeholder="Search Ticket..."
-                                className="px-5 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-72 text-base"
-                            />
-                            {filterText && (
-                                <button
-                                    onClick={handleClear}
-                                    className="px-5 py-2 text-white bg-red-600 hover:bg-red-700 rounded-lg text-base"
-                                >
-                                    Clear
-                                </button>
-                            )}
+            <div className="overflow-x-auto shadow-md absolute top-16 right-0 w-5/6 h-[calc(100vh-64px)] px-6 pt-4 pb-0 flex flex-col">
+                <div className="flex-none">
+                    <div className="flex justify-between items-center mb-4">
+                        <p className='text-2xl font-bold text-gray-700'>Ticket Management</p>
+                        <div className="flex items-center gap-8">
+                            <div className="flex items-center gap-3">
+                                <input
+                                    type="text"
+                                    value={filterText}
+                                    onChange={e => setFilterText(e.target.value)}
+                                    placeholder="Search Ticket..."
+                                    className="px-5 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-72 text-base"
+                                />
+                                {filterText && (
+                                    <button
+                                        onClick={handleClear}
+                                        className="px-5 py-2 text-white bg-red-600 hover:bg-red-700 rounded-lg text-base"
+                                    >
+                                        Clear
+                                    </button>
+                                )}
+                            </div>
+                            <div className="flex items-center gap-6">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="status"
+                                        value="all"
+                                        checked={statusFilter === 'all'}
+                                        onChange={() => setStatusFilter('all')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">All</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="status"
+                                        value="critical"
+                                        checked={statusFilter === 'critical'}
+                                        onChange={() => setStatusFilter('critical')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">Critical</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="status"
+                                        value="high"
+                                        checked={statusFilter === 'high'}
+                                        onChange={() => setStatusFilter('high')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">High</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="status"
+                                        value="medium"
+                                        checked={statusFilter === 'medium'}
+                                        onChange={() => setStatusFilter('medium')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">Medium</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="status"
+                                        value="low"
+                                        checked={statusFilter === 'low'}
+                                        onChange={() => setStatusFilter('low')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">Low</span>
+                                </label>
+                            </div>
+                            <button
+                                onClick={handleAddClick}
+                                type="button"
+                                className="px-6 py-2 mx-2 text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-base"
+                            >
+                                Add Ticket
+                            </button>
                         </div>
-                        <div className="flex items-center gap-6">
-                            <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                        type="radio"
-                        name="status"
-                        value="all"
-                        checked={statusFilter === 'all'}
-                        onChange={() => setStatusFilter('all')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                    />
-                                <span className="text-gray-700 text-base">All</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                        type="radio"
-                        name="status"
-                        value="critical"
-                        checked={statusFilter === 'critical'}
-                        onChange={() => setStatusFilter('critical')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                    />
-                                <span className="text-gray-700 text-base">Critical</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                        type="radio"
-                        name="status"
-                        value="high"
-                        checked={statusFilter === 'high'}
-                        onChange={() => setStatusFilter('high')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                    />
-                                <span className="text-gray-700 text-base">High</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                        type="radio"
-                        name="status"
-                        value="medium"
-                        checked={statusFilter === 'medium'}
-                        onChange={() => setStatusFilter('medium')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                    />
-                                <span className="text-gray-700 text-base">Medium</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                        type="radio"
-                        name="status"
-                        value="low"
-                        checked={statusFilter === 'low'}
-                        onChange={() => setStatusFilter('low')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                    />
-                                <span className="text-gray-700 text-base">Low</span>
-                            </label>
-                </div>
-                <button
-                    onClick={handleAddClick}
-                    type="button"
-                            className="px-6 py-2 mx-2 text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-base"
-                        >
-                            Add Ticket
-                                                </button>
                     </div>
-                </div>
-                
-                <div className="overflow-y-auto max-h-[calc(100vh-250px)]">
-                    <DataTable
-                        columns={columns}
-                        data={filteredItems}
-                        pagination
-                        paginationPerPage={10}
-                        paginationRowsPerPageOptions={[10, 20, 30, 40, 50]}
-                        paginationResetDefaultPage={resetPaginationToggle}
-                        subHeader={false}
-                        persistTableHead
-                        highlightOnHover
-                        pointerOnHover
-                        responsive
-                        striped
-                        progressPending={loading}
-                        progressComponent={
-                            <div className="flex justify-center items-center h-64">
-                                <LoadingSpinner />
-                            </div>
-                        }
-                        noDataComponent={
-                            <div className="flex justify-center items-center h-64 text-gray-500">
-                                No records to display
-                            </div>
-                        }
-                        customStyles={{
-                            headRow: {
-                                style: {
-                                    backgroundColor: '#f3f4f6',
-                                    color: '#374151',
+
+                    <div className="flex-1 overflow-auto">
+                        <DataTable
+                            columns={columns}
+                            data={filteredItems}
+                            pagination
+                            paginationPerPage={10}
+                            paginationRowsPerPageOptions={[10, 20, 30, 40, 50]}
+                            paginationResetDefaultPage={resetPaginationToggle}
+                            subHeader={false}
+                            persistTableHead
+                            highlightOnHover
+                            pointerOnHover
+                            responsive
+                            striped
+                            progressPending={loading}
+                            progressComponent={
+                                <div className="flex justify-center items-center h-64">
+                                    <LoadingSpinner />
+                                </div>
+                            }
+                            noDataComponent={
+                                <div className="flex justify-center items-center h-64 text-gray-500">
+                                    No records to display
+                                </div>
+                            }
+                            customStyles={{
+                                headRow: {
+                                    style: {
+                                        backgroundColor: '#f3f4f6',
+                                        color: '#374151',
+                                    },
                                 },
-                            },
-                            rows: {
-                                style: {
-                                    minHeight: '72px',
-                                    cursor: 'pointer',
+                                rows: {
+                                    style: {
+                                        minHeight: '72px',
+                                        cursor: 'pointer',
+                                    },
                                 },
-                            },
-                        }}
-                        onRowClicked={(row) => handleUpdateClick(null, row)}
-                    />
+                            }}
+                            conditionalRowStyles={[
+                                {
+                                    when: row => {
+                                        if (['Closed', 'Resolved', 'Withdrawn', 'Withdraw'].includes(row.status)) return false;
+                                        const createdTime = new Date(row.created_time);
+                                        const now = new Date();
+                                        const hoursDiff = (now - createdTime) / (1000 * 60 * 60);
+                                        return hoursDiff > 24;
+                                    },
+                                    style: {
+                                        backgroundColor: '#fee2e2',
+                                    },
+                                },
+                            ]}
+                            onRowClicked={(row) => handleUpdateClick(null, row)}
+                        />
+                    </div>
+
+                    {role === 'Admin' && isPopupOpen && (
+                        <AdminTicketForm
+                            isOpen={true}
+                            onClose={handleClosePopup}
+                            onSubmit={handleFormSubmit}
+                            error={error}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+                    {role === 'Helpdesk' && isPopupOpen && (
+                        <HelpdeskTicketForm
+                            isOpen={true}
+                            onClose={handleClosePopup}
+                            onSubmit={handleFormSubmit}
+                            error={error}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+                    {role === 'Helpdesk-Vendor' && isPopupOpen && (
+                        <HelpdeskTicketForm
+                            isOpen={true}
+                            onClose={handleClosePopup}
+                            onSubmit={handleFormSubmit}
+                            error={error}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+                    {role === 'Partner' && isPopupOpen && (
+                        <UserTicketForm
+                            isOpen={true}
+                            onClose={handleClosePopup}
+                            onSubmit={handleFormSubmit}
+                            error={error}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+                    {role === 'Orbis' && isPopupOpen && (
+                        <UserTicketForm
+                            isOpen={true}
+                            onClose={handleClosePopup}
+                            onSubmit={handleFormSubmit}
+                            error={error}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+
+                    {role === 'Admin' && selectedTicket && (
+                        <AdminTicketInfo
+                            isOpen={true}
+                            ticket={selectedTicket}
+                            onClose={handleCloseUpdatePopup}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+                    {role === 'Helpdesk' && selectedTicket && (
+                        <HelpdeskTicketInfo
+                            isOpen={true}
+                            ticket={selectedTicket}
+                            onClose={handleCloseUpdatePopup}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+                    {role === 'Helpdesk-Vendor' && selectedTicket && (
+                        <HelpdeskTicketInfo
+                            isOpen={true}
+                            ticket={selectedTicket}
+                            onClose={handleCloseUpdatePopup}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+                    {role === 'Partner' && selectedTicket && (
+                        <UserTicketInfo
+                            isOpen={true}
+                            ticket={selectedTicket}
+                            onClose={handleCloseUpdatePopup}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+                    {role === 'Orbis' && selectedTicket && (
+                        <UserTicketInfo
+                            isOpen={true}
+                            ticket={selectedTicket}
+                            onClose={handleCloseUpdatePopup}
+                            dropdownValues={dropdownValues}
+                        />
+                    )}
+
+                    {role === 'Admin' && (
+                        <UpdateInfoPopup
+                            show={showUpdatesPopup}
+                            updates={updates || []}
+                            onClose={() => {
+                                setShowUpdatesPopup(false);
+                                setSelectedTicketId(null);
+                                setUpdates([]);
+                            }}
+                        />
+                    )}
+                    {role === 'Helpdesk' && (
+                        <UpdateInfoPopup
+                            show={showUpdatesPopup}
+                            updates={updates || []}
+                            onClose={() => {
+                                setShowUpdatesPopup(false);
+                                setSelectedTicketId(null);
+                                setUpdates([]);
+                            }}
+                        />
+                    )}
+                    {role === 'Helpdesk-Vendor' && (
+                        <UpdateInfoPopup
+                            show={showUpdatesPopup}
+                            updates={updates || []}
+                            onClose={() => {
+                                setShowUpdatesPopup(false);
+                                setSelectedTicketId(null);
+                                setUpdates([]);
+                            }}
+                        />
+                    )}
+                    {role === 'Orbis' && (
+                        <UpdateInfoUserPopup
+                            show={showUpdatesPopup}
+                            updates={updates || []}
+                            onClose={() => {
+                                setShowUpdatesPopup(false);
+                                setSelectedTicketId(null);
+                                setUpdates([]);
+                            }}
+                        />
+                    )}
+                    {role === 'Partner' && (
+                        <UpdateInfoUserPopup
+                            show={showUpdatesPopup}
+                            updates={updates || []}
+                            onClose={() => {
+                                setShowUpdatesPopup(false);
+                                setSelectedTicketId(null);
+                                setUpdates([]);
+                            }}
+                        />
+                    )}
                 </div>
-
-                {role === 'Admin' && isPopupOpen && (
-                    <AdminTicketForm
-                        isOpen={true}
-                        onClose={handleClosePopup}
-                        onSubmit={handleFormSubmit}
-                        error={error}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-                {role === 'Helpdesk' && isPopupOpen && (
-                    <HelpdeskTicketForm
-                        isOpen={true}
-                        onClose={handleClosePopup}
-                        onSubmit={handleFormSubmit}
-                        error={error}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-                {role === 'Helpdesk-Vendor' && isPopupOpen && (
-                    <HelpdeskTicketForm
-                        isOpen={true}
-                        onClose={handleClosePopup}
-                        onSubmit={handleFormSubmit}
-                        error={error}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-                {role === 'Partner' && isPopupOpen && (
-                    <UserTicketForm
-                        isOpen={true}
-                        onClose={handleClosePopup}
-                        onSubmit={handleFormSubmit}
-                        error={error}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-                {role === 'Orbis' && isPopupOpen && (
-                    <UserTicketForm
-                        isOpen={true}
-                        onClose={handleClosePopup}
-                        onSubmit={handleFormSubmit}
-                        error={error}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-
-                {role === 'Admin' && selectedTicket && (
-                    <AdminTicketInfo
-                        isOpen={true}
-                        ticket={selectedTicket}
-                        onClose={handleCloseUpdatePopup}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-                {role === 'Helpdesk' && selectedTicket && (
-                    <HelpdeskTicketInfo 
-                        isOpen={true}
-                        ticket={selectedTicket}
-                        onClose={handleCloseUpdatePopup}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-                {role === 'Helpdesk-Vendor' && selectedTicket && (
-                    <HelpdeskTicketInfo 
-                        isOpen={true}
-                        ticket={selectedTicket}
-                        onClose={handleCloseUpdatePopup}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-                {role === 'Partner' && selectedTicket && (
-                    <UserTicketInfo
-                        isOpen={true}
-                        ticket={selectedTicket}
-                        onClose={handleCloseUpdatePopup}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-                {role === 'Orbis' && selectedTicket && (
-                    <UserTicketInfo
-                        isOpen={true}
-                        ticket={selectedTicket}
-                        onClose={handleCloseUpdatePopup}
-                        dropdownValues={dropdownValues}
-                    />
-                )}
-
-                {role === 'Admin' && (
-                    <UpdateInfoPopup 
-                        show={showUpdatesPopup}
-                        updates={updates || []}
-                        onClose={() => {
-                            setShowUpdatesPopup(false);
-                            setSelectedTicketId(null);
-                            setUpdates([]);
-                        }}
-                    />
-                )}
-                {role === 'Helpdesk' && (
-                    <UpdateInfoPopup 
-                        show={showUpdatesPopup}
-                        updates={updates || []}
-                        onClose={() => {
-                            setShowUpdatesPopup(false);
-                            setSelectedTicketId(null);
-                            setUpdates([]);
-                        }}
-                    />
-                )}
-                {role === 'Helpdesk-Vendor' && (
-                    <UpdateInfoPopup 
-                        show={showUpdatesPopup}
-                        updates={updates || []}
-                        onClose={() => {
-                            setShowUpdatesPopup(false);
-                            setSelectedTicketId(null);
-                            setUpdates([]);
-                        }}
-                    />
-                )}
-                {role === 'Orbis' && (
-                    <UpdateInfoUserPopup
-                        show={showUpdatesPopup}
-                        updates={updates || []}
-                        onClose={() => {
-                            setShowUpdatesPopup(false);
-                            setSelectedTicketId(null);
-                            setUpdates([]);
-                        }}
-                    />
-                )}
-                {role === 'Partner' && (
-                    <UpdateInfoUserPopup
-                        show={showUpdatesPopup}
-                        updates={updates || []}
-                        onClose={() => {
-                            setShowUpdatesPopup(false);
-                            setSelectedTicketId(null);
-                            setUpdates([]);
-                        }}
-                    />
-                )}
             </div>
         </div>
     );

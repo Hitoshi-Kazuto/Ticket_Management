@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import image from '../../resourses/login_image.png'
+import { API_URL } from '../config';
 
 const Login = () => {
     const [username, setUsername] = useState('');
@@ -9,7 +10,6 @@ const Login = () => {
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
-    const API_URL = 'http://localhost:3000/';
 
     const handleLogin = async (e) => {
         e.preventDefault();

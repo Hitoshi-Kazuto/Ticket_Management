@@ -19,6 +19,7 @@ import partner from "./routes/partner_route.js";
 import software from "./routes/software_route.js";
 import category from "./routes/category_route.js";
 import status from "./routes/status_route.js";
+import notification from "./routes/notification_route.js";
 
 
 const PORT = process.env.port || 3000;
@@ -54,6 +55,8 @@ app.use('/api/software', software);
 app.use('/api/category', category);
 
 app.use('/api/status', status);
+
+app.use('/api/notification', notification);
 
 app.use('/api/ticket', ticket);
 
@@ -95,7 +98,7 @@ app.get('/api/partner-codes', async (req, res) => {
     try {
         const query = 'SELECT * FROM Partner_Master WHERE status = true';
         const result = await pool.query(query);
-        res.json({partners: result.rows});
+        res.json({ partners: result.rows });
     } catch (error) {
         console.error('Error fetching partner codes:', error);
         res.status(500).json({ success: false, error: 'Internal Server Error' });

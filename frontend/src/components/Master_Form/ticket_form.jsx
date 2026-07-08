@@ -369,7 +369,7 @@ const UserTicketForm = ({ isOpen, onClose, onSubmit, error, dropdownValues }) =>
         Title: '',
         Description: '',
         Priority: '',
-        Category: '',
+        Category: 'To Be Selected',
         Status: 'Submitted',
         created_by: username || ''
     });
@@ -611,39 +611,6 @@ const UserTicketForm = ({ isOpen, onClose, onSubmit, error, dropdownValues }) =>
 
                     <hr className='px-3 mb-4 my-4'></hr>
 
-                    <div className="flex flex-wrap -mx-3 mb-4">
-                        <div className="w-full md:w-1/2 px-3 mb-4 md:mb-0">
-                            <label className="block uppercase tracking-wide text-gray-700 text-sm font-bold mb-2">Category</label>
-                            <select
-                                name="Category"
-                                value={formData.Category}
-                                onChange={handleChange}
-                                className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                required
-                            >
-                                <option value="">---- Select Category ----</option>
-                                {dropdownValues.categories.map((category) => (
-                                    <option key={category.cat_id} value={category.category}>{category.category}</option>
-                                ))}
-                            </select>
-                        </div>
-                        <div className="w-full md:w-1/2 px-3">
-                            <label className="block uppercase tracking-wide text-gray-700 text-sm font-bold mb-2">Status</label>
-                            <select
-                                name="Status"
-                                value={formData.Status}
-                                onChange={handleChange}
-                                className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                required
-                                disabled
-                            >
-                                <option value="Submitted">Submitted</option>
-                                <option value="Open">Open</option>
-                                <option value="Closed">Closed</option>
-                                <option value="Withdrawn">Withdrawn</option>
-                            </select>
-                        </div>
-                    </div>
 
                     <div className="flex justify-end">
                         <button

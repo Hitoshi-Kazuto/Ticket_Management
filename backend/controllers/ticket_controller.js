@@ -3,13 +3,222 @@ import express from "express";
 import fs from 'fs'
 import path from "path";
 import upload from "../middlewares/upload_middleware.js"
+import sendEmail from "../utils/emailService.js";
+
+// Helper: send email to all configured notification recipients on ticket creation
+const notifyTicketCreated = async (ticket) => {
+    try {
+        const result = await pool.query(
+            'SELECT email FROM email_notification_recipients WHERE active = true'
+        );
+        let emails = result.rows.map(r => r.email);
+        
+        if (ticket.requested_by) {
+            const userResult = await pool.query(
+                'SELECT email_address FROM user_master WHERE username = $1',
+                [ticket.requested_by]
+            );
+            if (userResult.rows.length > 0 && userResult.rows[0].email_address) {
+                emails.push(userResult.rows[0].email_address);
+            }
+        }
+
+        if (emails.length === 0) return;
+        emails = [...new Set(emails)];
+
+        const subject = `New Ticket Created: ${ticket.title} (#${ticket.ticket_id})`;
+        const html = `
+            <div style="font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 20px; color: #333;">
+                <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-top: 0;">New Ticket Created</h2>
+                    <p style="font-size: 16px;">A new support ticket has been registered in the system.</p>
+                    <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 15px; margin-top: 20px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td style="padding: 8px 0; font-weight: bold; width: 35%; color: #4b5563;">Ticket ID</td><td style="padding: 8px 0; color: #111827;">#${ticket.ticket_id}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Title</td><td style="padding: 8px 0; color: #111827;">${ticket.title}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Requested By</td><td style="padding: 8px 0; color: #111827;">${ticket.requested_by}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Priority</td><td style="padding: 8px 0;">
+                                <span style="background-color: #fee2e2; color: #ef4444; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; text-transform: capitalize;">${ticket.priority}</span>
+                            </td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Status</td><td style="padding: 8px 0; color: #111827;">${ticket.status}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Organization</td><td style="padding: 8px 0; color: #111827;">${ticket.organization || '-'}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+        sendEmail(emails, subject, html);
+    } catch (err) {
+        console.error('Error notifying ticket creation:', err.message);
+    }
+};
+
+// Helper: send email to the assigned staff member
+const notifyTicketAssigned = async (ticketId, assignedUsername) => {
+    try {
+        const ticketResult = await pool.query('SELECT * FROM ticket WHERE ticket_id = $1', [ticketId]);
+        const ticket = ticketResult.rows[0];
+        if (!ticket) return;
+
+        const userResult = await pool.query(
+            'SELECT email_address, name FROM user_master WHERE username = $1 OR username = $2',
+            [assignedUsername, ticket.requested_by]
+        );
+        
+        const emails = userResult.rows.map(row => row.email_address).filter(Boolean);
+        if (emails.length === 0) return;
+        const uniqueEmails = [...new Set(emails)];
+
+        const subject = `Ticket Assigned: ${ticket.title} (#${ticket.ticket_id})`;
+        const html = `
+            <div style="font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 20px; color: #333;">
+                <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-top: 0;">Ticket Assignment</h2>
+                    <p style="font-size: 16px;">This ticket has been assigned to <strong>${assignedUsername}</strong>.</p>
+                    <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 15px; margin-top: 20px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td style="padding: 8px 0; font-weight: bold; width: 35%; color: #4b5563;">Ticket ID</td><td style="padding: 8px 0; color: #111827;">#${ticket.ticket_id}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Title</td><td style="padding: 8px 0; color: #111827;">${ticket.title}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Priority</td><td style="padding: 8px 0;">
+                                <span style="background-color: #fee2e2; color: #ef4444; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; text-transform: capitalize;">${ticket.priority}</span>
+                            </td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Requested By</td><td style="padding: 8px 0; color: #111827;">${ticket.requested_by}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+        let extractedPaths = [];
+        if (typeof ticket.file_path === 'string') {
+            try {
+                extractedPaths = JSON.parse(ticket.file_path);
+            } catch (e) {
+                let str = ticket.file_path.trim();
+                if (str.startsWith('{') && str.endsWith('}')) {
+                    str = str.slice(1, -1);
+                }
+                extractedPaths = str.split(',').map(s => s.trim().replace(/^"|"$/g, ''));
+            }
+        } else if (Array.isArray(ticket.file_path)) {
+            extractedPaths = ticket.file_path;
+        }
+
+        const attachments = [];
+        extractedPaths.forEach(filePath => {
+            if (!filePath) return;
+            const normalizedPath = filePath.replace(/\\/g, '/');
+            if (fs.existsSync(normalizedPath)) {
+                attachments.push({
+                    filename: path.basename(normalizedPath),
+                    path: normalizedPath
+                });
+            } else {
+                console.warn(`Attachment not found on disk: ${normalizedPath}`);
+            }
+        });
+
+        sendEmail(uniqueEmails, subject, html, attachments);
+    } catch (err) {
+        console.error('Error notifying ticket assignment:', err.message);
+    }
+};
+
+// Helper: send email to the ticket creator on general updates
+const notifyTicketUpdated = async (ticketId, description, newStatus) => {
+    try {
+        const ticketResult = await pool.query('SELECT * FROM ticket WHERE ticket_id = $1', [ticketId]);
+        const ticket = ticketResult.rows[0];
+        if (!ticket) return;
+
+        const userResult = await pool.query(
+            'SELECT email_address, name FROM user_master WHERE username = $1',
+            [ticket.requested_by]
+        );
+        if (userResult.rows.length === 0 || !userResult.rows[0].email_address) return;
+        
+        const { email_address, name } = userResult.rows[0];
+        const subject = `Ticket Updated: ${ticket.title} (#${ticket.ticket_id})`;
+        const html = `
+            <div style="font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 20px; color: #333;">
+                <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-top: 0;">Ticket Updated</h2>
+                    <p style="font-size: 16px;">Hi ${name || ticket.requested_by},</p>
+                    <p style="font-size: 15px; color: #4b5563;">There calculates to be an update on your ticket.</p>
+                    
+                    ${description ? `
+                    <div style="background-color: #f0fdf4; border-left: 4px solid #22c55e; padding: 15px; margin: 20px 0; border-radius: 0 6px 6px 0;">
+                        <h4 style="margin-top: 0; margin-bottom: 8px; color: #15803d;">Update Note:</h4>
+                        <p style="margin: 0; color: #166534; line-height: 1.5;">${description}</p>
+                    </div>
+                    ` : ''}
+
+                    <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 15px; margin-top: 20px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td style="padding: 8px 0; font-weight: bold; width: 35%; color: #4b5563;">Ticket ID</td><td style="padding: 8px 0; color: #111827;">#${ticket.ticket_id}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Title</td><td style="padding: 8px 0; color: #111827;">${ticket.title}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Current Status</td><td style="padding: 8px 0;">
+                                <span style="background-color: #dbeafe; color: #1d4ed8; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">${newStatus || ticket.status}</span>
+                            </td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+        sendEmail(email_address, subject, html);
+    } catch (err) {
+        console.error('Error notifying ticket update:', err.message);
+    }
+};
+
+// Helper: send email to the ticket creator when ticket is closed/resolved
+const notifyTicketClosed = async (ticketId, newStatus) => {
+    try {
+        const ticketResult = await pool.query('SELECT * FROM ticket WHERE ticket_id = $1', [ticketId]);
+        const ticket = ticketResult.rows[0];
+        if (!ticket) return;
+
+        const usernamesToNotify = [ticket.requested_by];
+        if (ticket.assigned_staff) usernamesToNotify.push(ticket.assigned_staff);
+
+        const userResult = await pool.query(
+            'SELECT email_address FROM user_master WHERE username = ANY($1::text[])',
+            [usernamesToNotify]
+        );
+        
+        const emails = userResult.rows.map(row => row.email_address).filter(Boolean);
+        if (emails.length === 0) return;
+        const uniqueEmails = [...new Set(emails)];
+
+        const subject = `Your Ticket Has Been ${newStatus}: ${ticket.title} (#${ticket.ticket_id})`;
+        const html = `
+            <div style="font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 20px; color: #333;">
+                <div style="max-width: 600px; margin: 0 auto; background: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <h2 style="color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-top: 0;">Ticket ${newStatus}</h2>
+                    <p style="font-size: 16px;">The ticket has been marked as <strong>${newStatus}</strong>.</p>
+                    <div style="background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 15px; margin-top: 20px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td style="padding: 8px 0; font-weight: bold; width: 35%; color: #4b5563;">Ticket ID</td><td style="padding: 8px 0; color: #111827;">#${ticket.ticket_id}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Title</td><td style="padding: 8px 0; color: #111827;">${ticket.title}</td></tr>
+                            <tr style="border-top: 1px solid #f3f4f6;"><td style="padding: 8px 0; font-weight: bold; color: #4b5563;">Status</td><td style="padding: 8px 0;">
+                                <span style="background-color: #d1fae5; color: #059669; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">${newStatus}</span>
+                            </td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+        sendEmail(uniqueEmails, subject, html);
+    } catch (err) {
+        console.error('Error notifying ticket closure:', err.message);
+    }
+};
 const app = express();
 
 // Ensure uploads directory exists
 const __dirname = path.resolve();
 const uploadDir = 'uploads/';
 if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, {recursive: true});
+    fs.mkdirSync(uploadDir, { recursive: true });
 }
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
@@ -51,9 +260,11 @@ export const createTicketAdmin = async (req, res) => {
             const updateValues = [filePaths, ticket_id];
             const { rows: updatedRows } = await pool.query(updateQuery, updateValues);
 
+            notifyTicketCreated(updatedRows[0]);
             return res.json({ success: true, ticket: updatedRows[0] });
         }
 
+        notifyTicketCreated(rows[0]);
         res.json({ success: true, ticket: rows[0] });
     } catch (error) {
         uploadedFilePaths.forEach(filePath => {
@@ -91,7 +302,7 @@ export const createTicketUser = async (req, res) => {
             RETURNING *;
         `;
         const values = [Requested_by, Organization, Partner_code, Software_Name, Status, Title, Priority, Category, Description, created_by, created_time];
-        
+
         console.log('SQL Query:', query);
         console.log('Values array:', values);
 
@@ -115,9 +326,11 @@ export const createTicketUser = async (req, res) => {
             const updateValues = [filePaths, ticket_id];
             const { rows: updatedRows } = await pool.query(updateQuery, updateValues);
 
+            notifyTicketCreated(updatedRows[0]);
             return res.json({ success: true, ticket: updatedRows[0] });
         }
 
+        notifyTicketCreated(rows[0]);
         res.json({ success: true, ticket: rows[0] });
     } catch (error) {
         uploadedFilePaths.forEach(filePath => {
@@ -172,9 +385,11 @@ export const createTicketHelpdesk = async (req, res) => {
             const updateValues = [filePaths, ticket_id];
             const { rows: updatedRows } = await pool.query(updateQuery, updateValues);
 
+            notifyTicketCreated(updatedRows[0]);
             return res.json({ success: true, ticket: updatedRows[0] });
         }
 
+        notifyTicketCreated(rows[0]);
         res.json({ success: true, ticket: rows[0] });
     } catch (error) {
         uploadedFilePaths.forEach(filePath => {
@@ -293,7 +508,7 @@ export const assignStaffHelpdesk = async (req, res) => {
 
     try {
         await client.query('BEGIN');
-        
+
         const ticketUpdateQuery = `
             UPDATE ticket
             SET assigned_staff = $1, category = $2, status = $3
@@ -301,8 +516,12 @@ export const assignStaffHelpdesk = async (req, res) => {
         `;
         const ticketUpdateValues = [Assigned_Staff, Category, Status, ticket_id];
         await client.query(ticketUpdateQuery, ticketUpdateValues);
-        
+
         await client.query('COMMIT');
+        // Notify the assigned staff
+        if (Assigned_Staff) {
+            notifyTicketAssigned(ticket_id, Assigned_Staff);
+        }
         res.json({ success: true });
     } catch (err) {
         await client.query('ROLLBACK');
@@ -332,13 +551,14 @@ export const updateTicketAdmin = async (req, res) => {
 
         await client.query('BEGIN');
 
-        // Fetch current file paths from the ticket
+        // Fetch current file paths and existing state from the ticket
         const currentTicketQuery = `
-            SELECT File_Path FROM ticket
+            SELECT File_Path, assigned_staff, status FROM ticket
             WHERE Ticket_Id = $1
         `;
         const { rows: currentTicketRows } = await client.query(currentTicketQuery, [ticket_id]);
-        let existingFilePaths = currentTicketRows[0]?.File_Path || [];
+        const oldTicket = currentTicketRows[0] || {};
+        let existingFilePaths = oldTicket.File_Path || [];
         if (typeof existingFilePaths === 'string') {
             existingFilePaths = [existingFilePaths];
         }
@@ -371,6 +591,25 @@ export const updateTicketAdmin = async (req, res) => {
         await client.query(insertEscalationQuery, insertEscalationValues); // Use client.query for consistency within transaction
 
         await client.query('COMMIT');
+        // Send appropriate notifications based on state changes
+        const isClosed = Status && (Status.toLowerCase() === 'closed' || Status.toLowerCase() === 'resolved');
+        const oldIsClosed = oldTicket.status && (oldTicket.status.toLowerCase() === 'closed' || oldTicket.status.toLowerCase() === 'resolved');
+        
+        if (isClosed && !oldIsClosed) {
+            notifyTicketClosed(ticket_id, Status);
+        } else if (!isClosed) {
+            const newlyAssigned = staffToAssign && staffToAssign !== oldTicket.assigned_staff;
+            if (newlyAssigned) {
+                notifyTicketAssigned(ticket_id, staffToAssign);
+            }
+            
+            const hasDesc = Update_Description;
+            const statusChanged = Status && Status !== oldTicket.status;
+            
+            if (hasDesc || statusChanged) {
+                notifyTicketUpdated(ticket_id, Update_Description, Status);
+            }
+        }
         res.json({ success: true });
     } catch (err) {
         await client.query('ROLLBACK');
@@ -407,13 +646,14 @@ export const updateTicketHelpdesk = async (req, res) => {
         const created_time = new Date().toISOString().slice(0, 19).replace('T', ' ');
         await client.query('BEGIN');
 
-        // Fetch current file paths from the ticket
+        // Fetch current file paths and existing state from the ticket
         const currentTicketQuery = `
-            SELECT File_Path FROM ticket
+            SELECT File_Path, assigned_staff, status FROM ticket
             WHERE Ticket_Id = $1
         `;
         const { rows: currentTicketRows } = await client.query(currentTicketQuery, [ticket_id]);
-        let existingFilePaths = currentTicketRows[0]?.File_Path || [];
+        const oldTicket = currentTicketRows[0] || {};
+        let existingFilePaths = oldTicket.File_Path || [];
         if (typeof existingFilePaths === 'string') {
             existingFilePaths = [existingFilePaths];
         }
@@ -446,6 +686,25 @@ export const updateTicketHelpdesk = async (req, res) => {
         await client.query(insertEscalationQuery, insertEscalationValues);
 
         await client.query('COMMIT');
+        // Send appropriate notifications based on state changes
+        const isClosed = Status && (Status.toLowerCase() === 'closed' || Status.toLowerCase() === 'resolved');
+        const oldIsClosed = oldTicket.status && (oldTicket.status.toLowerCase() === 'closed' || oldTicket.status.toLowerCase() === 'resolved');
+        
+        if (isClosed && !oldIsClosed) {
+            notifyTicketClosed(ticket_id, Status);
+        } else if (!isClosed) {
+            const newlyAssigned = staffToAssign && staffToAssign !== oldTicket.assigned_staff;
+            if (newlyAssigned) {
+                notifyTicketAssigned(ticket_id, staffToAssign);
+            }
+            
+            const hasDesc = Update_Description;
+            const statusChanged = Status && Status !== oldTicket.status;
+            
+            if (hasDesc || statusChanged) {
+                notifyTicketUpdated(ticket_id, Update_Description, Status);
+            }
+        }
         res.json({ success: true });
     } catch (err) {
         await client.query('ROLLBACK');
@@ -500,6 +759,10 @@ export const updateTicket = async (req, res) => {
 
         await client.query('BEGIN');
 
+        const currentTicketQuery = `SELECT assigned_staff, status FROM ticket WHERE Ticket_Id = $1`;
+        const { rows: currentTicketRows } = await client.query(currentTicketQuery, [ticket_id]);
+        const oldTicket = currentTicketRows[0] || {};
+
         const ticketUpdateQuery = `
             UPDATE ticket
             SET Status = $1, updated_by = $2, updated_time = $3, assigned_staff = $4
@@ -517,6 +780,25 @@ export const updateTicket = async (req, res) => {
         await client.query(insertEscalationQuery, insertEscalationValues); // Use client.query for consistency within transaction
 
         await client.query('COMMIT');
+        // Send appropriate notifications based on state changes
+        const isClosed = Status && (Status.toLowerCase() === 'closed' || Status.toLowerCase() === 'resolved');
+        const oldIsClosed = oldTicket.status && (oldTicket.status.toLowerCase() === 'closed' || oldTicket.status.toLowerCase() === 'resolved');
+        
+        if (isClosed && !oldIsClosed) {
+            notifyTicketClosed(ticket_id, Status);
+        } else if (!isClosed) {
+            const newlyAssigned = staffToAssign && staffToAssign !== oldTicket.assigned_staff;
+            if (newlyAssigned) {
+                notifyTicketAssigned(ticket_id, staffToAssign);
+            }
+            
+            const hasDesc = Update_Description;
+            const statusChanged = Status && Status !== oldTicket.status;
+            
+            if (hasDesc || statusChanged) {
+                notifyTicketUpdated(ticket_id, Update_Description, Status);
+            }
+        }
         res.json({ success: true });
     } catch (err) {
         await client.query('ROLLBACK');
@@ -564,6 +846,7 @@ export const withdrawTicket = async (req, res) => {
         await client.query(insertUpdateQuery, insertUpdateValues);
 
         await client.query('COMMIT');
+        notifyTicketClosed(ticket_id, 'Withdrawn');
         res.json({ success: true, message: 'Ticket withdrawn successfully' });
     } catch (err) {
         await client.query('ROLLBACK');

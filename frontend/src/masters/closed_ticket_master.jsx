@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Home from '../components/Home/home';
 import TicketUpdatePopup, { UserTicketInfo } from '../components/Master_Info/ticket_info';
-import UpdateInfoPopup, {UpdateInfoUserPopup} from '../components/Master_Info/update_info'
+import UpdateInfoPopup, { UpdateInfoUserPopup } from '../components/Master_Info/update_info'
 import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 import LoadingSpinner from '../components/Hooks/spinnerComponent';
 import DataTable from 'react-data-table-component';
+import { API_URL } from '../config';
 
 const TicketMaster = () => {
     const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -25,7 +26,6 @@ const TicketMaster = () => {
         usernames: [],
         requested_by: [],
     });
-    const API_URL = 'http://localhost:3000/';
     const [updatesLoading, setUpdatesLoading] = useState(false);
     const [statusDropdownFilter, setStatusDropdownFilter] = useState('');
     const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
@@ -89,7 +89,7 @@ const TicketMaster = () => {
         }
     };
 
-    const handleUpdateClick = (e, Ticket) => {  
+    const handleUpdateClick = (e, Ticket) => {
         if (e) {
             e.preventDefault();
             e.stopPropagation();
@@ -113,7 +113,7 @@ const TicketMaster = () => {
                     }
                 }
             );
-            
+
 
             if (!response.data) {
                 console.error('No data in response');
@@ -153,18 +153,18 @@ const TicketMaster = () => {
         fetchUpdates(ticket_id);
     };
 
-        const fetchDropdownValues = async () => {
-            try {
+    const fetchDropdownValues = async () => {
+        try {
             const response = await axios.get(`${API_URL}api/dropdown-values`, {
-                        headers: {
-                            'Authorization': `Bearer ${localStorage.getItem('token')}`
-                        }
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                }
             });
-                setDropdownValues(response.data);
-            } catch (error) {
-                console.error('Error fetching dropdown values:', error);
-            }
-        };
+            setDropdownValues(response.data);
+        } catch (error) {
+            console.error('Error fetching dropdown values:', error);
+        }
+    };
 
     const columns = [
         {
@@ -230,15 +230,15 @@ const TicketMaster = () => {
     const filteredItems = useMemo(() => {
         return Tickets.filter(item => {
             const matchesFilter = item.title.toLowerCase().includes(filterText.toLowerCase()) ||
-                                  item.organization.toLowerCase().includes(filterText.toLowerCase()) ||
-                                  item.requested_by.toLowerCase().includes(filterText.toLowerCase()) ||
-                                  item.assigned_staff?.toLowerCase().includes(filterText.toLowerCase()) ||
-                                  item.priority.toLowerCase().includes(filterText.toLowerCase());
-            const matchesStatus = statusFilter === 'all' || 
-                                  (statusFilter === 'Closed' && item.status === 'Closed') || 
-                                  (statusFilter === 'Withdraw' && item.status === 'Withdraw');
+                item.organization.toLowerCase().includes(filterText.toLowerCase()) ||
+                item.requested_by.toLowerCase().includes(filterText.toLowerCase()) ||
+                item.assigned_staff?.toLowerCase().includes(filterText.toLowerCase()) ||
+                item.priority.toLowerCase().includes(filterText.toLowerCase());
+            const matchesStatus = statusFilter === 'all' ||
+                (statusFilter === 'Closed' && item.status === 'Closed') ||
+                (statusFilter === 'Withdraw' && item.status === 'Withdraw');
             const matchesDropdown = statusDropdownFilter === '' || item.status === statusDropdownFilter;
-            
+
             const userRole = getUserRole();
             const username = getUsername();
             const partnerCode = localStorage.getItem('partner_code');
@@ -259,7 +259,7 @@ const TicketMaster = () => {
                 default:
                     meetsRoleCriteria = false;
             }
-            
+
             return matchesFilter && matchesStatus && matchesDropdown && meetsRoleCriteria;
         });
     }, [Tickets, filterText, statusFilter, statusDropdownFilter, getUserRole, getUsername]);
@@ -276,66 +276,68 @@ const TicketMaster = () => {
     return (
         <div>
             <Home />
-            <div className="overflow-x-auto shadow-md absolute right-0 w-5/6 px-6 py-3">
-                <div className="flex justify-between items-center mb-4">
-                    <p className='text-2xl font-bold text-gray-700'>Closed Tickets</p>
-                    <div className="flex items-center gap-8">
-                        <div className="flex items-center gap-3">
-                <input
-                    type="text"
-                                value={filterText}
-                                onChange={e => setFilterText(e.target.value)}
-                                placeholder="Search Ticket..."
-                                className="px-5 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-72 text-base"
-                            />
-                            {filterText && (
-                                <button
-                                    onClick={handleClear}
-                                    className="px-5 py-2 text-white bg-red-600 hover:bg-red-700 rounded-lg text-base"
-                                >
-                                    Clear
-                                </button>
-                            )}
-                        </div>
-                        <div className="flex items-center gap-6">
-                            <label className="flex items-center gap-2 cursor-pointer">
+            <div className="overflow-x-auto shadow-md absolute top-16 right-0 w-5/6 h-[calc(100vh-64px)] px-6 pt-4 pb-0 flex flex-col">
+                <div className="flex-none">
+                    <div className="flex justify-between items-center mb-4">
+                        <p className='text-2xl font-bold text-gray-700'>Closed Tickets</p>
+                        <div className="flex items-center gap-8">
+                            <div className="flex items-center gap-3">
                                 <input
-                                    type="radio"
-                                    name="statusFilter"
-                                    value="all"
-                                    checked={statusFilter === 'all'}
-                                    onChange={() => setStatusFilter('all')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    type="text"
+                                    value={filterText}
+                                    onChange={e => setFilterText(e.target.value)}
+                                    placeholder="Search Ticket..."
+                                    className="px-5 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-72 text-base"
                                 />
-                                <span className="text-gray-700 text-base">All</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="statusFilter"
-                                    value="Closed"
-                                    checked={statusFilter === 'Closed'}
-                                    onChange={() => setStatusFilter('Closed')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                                />
-                                <span className="text-gray-700 text-base">Closed</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="statusFilter"
-                                    value="Withdraw"
-                                    checked={statusFilter === 'Withdraw'}
-                                    onChange={() => setStatusFilter('Withdraw')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                                />
-                                <span className="text-gray-700 text-base">Withdrawn</span>
-                            </label>
+                                {filterText && (
+                                    <button
+                                        onClick={handleClear}
+                                        className="px-5 py-2 text-white bg-red-600 hover:bg-red-700 rounded-lg text-base"
+                                    >
+                                        Clear
+                                    </button>
+                                )}
+                            </div>
+                            <div className="flex items-center gap-6">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="statusFilter"
+                                        value="all"
+                                        checked={statusFilter === 'all'}
+                                        onChange={() => setStatusFilter('all')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">All</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="statusFilter"
+                                        value="Closed"
+                                        checked={statusFilter === 'Closed'}
+                                        onChange={() => setStatusFilter('Closed')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">Closed</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="statusFilter"
+                                        value="Withdraw"
+                                        checked={statusFilter === 'Withdraw'}
+                                        onChange={() => setStatusFilter('Withdraw')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">Withdrawn</span>
+                                </label>
+                            </div>
                         </div>
                     </div>
                 </div>
-                
-                <div className="overflow-y-auto max-h-[calc(100vh-250px)]">
+
+                <div className="flex-1 overflow-auto">
                     <DataTable
                         columns={columns}
                         data={filteredItems}
@@ -420,7 +422,7 @@ const TicketMaster = () => {
                 )}
 
                 {role === 'Admin' && showUpdatesPopup && (
-                    <UpdateInfoPopup 
+                    <UpdateInfoPopup
                         show={true}
                         updates={updates || []}
                         onClose={() => {
@@ -431,7 +433,7 @@ const TicketMaster = () => {
                     />
                 )}
                 {role === 'Helpdesk' && showUpdatesPopup && (
-                    <UpdateInfoPopup 
+                    <UpdateInfoPopup
                         show={true}
                         updates={updates || []}
                         onClose={() => {
@@ -442,7 +444,7 @@ const TicketMaster = () => {
                     />
                 )}
                 {role === 'Helpdesk-Vendor' && showUpdatesPopup && (
-                    <UpdateInfoPopup 
+                    <UpdateInfoPopup
                         show={true}
                         updates={updates || []}
                         onClose={() => {

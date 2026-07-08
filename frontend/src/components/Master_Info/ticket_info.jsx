@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../../config';
 
 const AdminTicketInfo = ({ isOpen, ticket, onClose, dropdownValues }) => {
     const username = localStorage.getItem('username');
-    const API_URL = 'http://localhost:3000/';
     const [formData, setFormData] = useState({
         Ticket_Id: '',
         Requested_by: '',
@@ -273,7 +273,6 @@ const AdminTicketInfo = ({ isOpen, ticket, onClose, dropdownValues }) => {
                                 value={formData.Category}
                                 onChange={handleChange}
                                 className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-                                disabled
                             >
                                 <option value="">---- Select Category ----</option>
                                 {dropdownValues.categories.map((category) => (
@@ -420,7 +419,6 @@ const AdminTicketInfo = ({ isOpen, ticket, onClose, dropdownValues }) => {
 
 const UserTicketInfo = ({ isOpen, ticket, onClose, dropdownValues}) => {
     const username = localStorage.getItem('username');
-    const API_URL = 'http://localhost:3000/';
     const [formData, setFormData] = useState({
         Ticket_Id: '',
         Requested_by: '',
@@ -761,7 +759,6 @@ const UserTicketInfo = ({ isOpen, ticket, onClose, dropdownValues}) => {
 
 const HelpdeskTicketInfo = ({ isOpen, ticket, onClose, dropdownValues }) => {
     const username = localStorage.getItem('username');
-    const API_URL = 'http://localhost:3000/';
     const [formData, setFormData] = useState({
         Ticket_Id: '',
         Requested_by: '',

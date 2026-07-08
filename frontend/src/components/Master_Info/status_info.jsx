@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../../config';
 
 const StatusInfoPopup = ({ isOpen, Status, onClose }) => {
 
-    const API_URL = 'http://localhost:3000/';
     const username = localStorage.getItem('username');
     const [formData, setFormData] = useState({
         Status_Id: '',

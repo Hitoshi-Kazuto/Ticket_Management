@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../../config';
 
 const SoftwareInfoPopup = ({ isOpen, software, onClose }) => {
 
     const username = localStorage.getItem('username');
-    const API_URL = 'http://localhost:3000/';
     const [formData, setFormData] = useState({
         Software_Id: '',
         Software_Name: '',

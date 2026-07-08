@@ -48,8 +48,8 @@ const Sidebar = () => {
               </NavLink>
             </li>
             <li>
-              <NavLink 
-                to='/partner' 
+              <NavLink
+                to='/partner'
                 className={({ isActive }) =>
                   `${menuItemClass} ${isActive ? activeMenuItemClass : ''}`
                 }
@@ -93,6 +93,16 @@ const Sidebar = () => {
                   <path d="M14.1899 5.8501H17.1199V8.7701" stroke="currentColor" strokeWidth="0.9600000000000002" strokeLinecap="round" strokeLinejoin="round"></path>
                   <path d="M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z" stroke="currentColor" strokeWidth="0.9600000000000002" strokeLinecap="round" strokeLinejoin="round"></path> </g></svg>
                 <span className="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap font-bold">Status Master</span>
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to='/email-settings' className={({ isActive }) =>
+                `${menuItemClass} ${isActive ? activeMenuItemClass : ''}`
+              }>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className={iconClass}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                </svg>
+                <span className="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap font-bold">Email Settings</span>
               </NavLink>
             </li>
             <li>

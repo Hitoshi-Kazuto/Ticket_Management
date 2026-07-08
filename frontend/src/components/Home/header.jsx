@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import logo from '../../../resourses/icon.png'
+import { API_URL } from '../../config';
 
-const API_URL = 'http://localhost:3000/';
 
 const Header = () => {
     const username = localStorage.getItem('username');

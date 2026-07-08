@@ -13,6 +13,7 @@ import User from './masters/user_master'
 import TicketMaster from './masters/ticket_master'
 import AssignStaff from './masters/assign_staff'
 import ClosedTicketMaster from './masters/closed_ticket_master'
+import NotificationSettings from './masters/notification_settings'
 
 import ProtectedRoute from './components/Hooks/protectedRoute'
 import useHistoryBlock from './components/Hooks/useHistory'
@@ -36,6 +37,7 @@ function App() {
         <Route path="/ticket" element={<ProtectedRoute><TicketMaster /></ProtectedRoute>} />
         <Route path="/closed-ticket" element={<ProtectedRoute><ClosedTicketMaster /></ProtectedRoute>} />
         <Route path="/assign-staff" element={<ProtectedRoute><AssignStaff /></ProtectedRoute>} />
+        <Route path="/email-settings" element={<ProtectedRoute><NotificationSettings /></ProtectedRoute>} />
 
 
         <Route path="/user-dashboard" element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />

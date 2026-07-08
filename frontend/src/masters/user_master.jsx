@@ -6,6 +6,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import LoadingSpinner from '../components/Hooks/spinnerComponent';
 import DataTable from 'react-data-table-component';
+import { API_URL } from '../config';
 
 const UserMaster = () => {
     const [isPopupOpen, setIsPopupOpen] = useState(false);
@@ -18,7 +19,6 @@ const UserMaster = () => {
     const [resetPaginationToggle, setResetPaginationToggle] = useState(false);
     const token = localStorage.getItem('token');
     const username = localStorage.getItem('username');
-    const API_URL = 'http://localhost:3000/';
 
     useEffect(() => {
         fetchUserData();
@@ -194,25 +194,25 @@ const UserMaster = () => {
         {
             name: 'Actions',
             cell: row => (
-                row.active_status ? 
-                <button
-                    title='Delete'
-                    onClick={() => handleDelete(row.user_id)}
-                    className="text-gray-700 hover:text-red-700 transition-colors duration-200"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-10 h-10">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                    </svg>
-                </button> :
-                <button
-                    title='Activate'
-                    onClick={() => handleActivate(row.user_id)}
-                    className="text-gray-700 hover:text-blue-700 transition-colors duration-200"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-10 h-10">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                </button>
+                row.active_status ?
+                    <button
+                        title='Delete'
+                        onClick={() => handleDelete(row.user_id)}
+                        className="text-gray-700 hover:text-red-700 transition-colors duration-200"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-10 h-10">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                        </svg>
+                    </button> :
+                    <button
+                        title='Activate'
+                        onClick={() => handleActivate(row.user_id)}
+                        className="text-gray-700 hover:text-blue-700 transition-colors duration-200"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-10 h-10">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                    </button>
             ),
             width: '100px',
         },
@@ -221,10 +221,10 @@ const UserMaster = () => {
     const filteredItems = useMemo(() => {
         return Users.filter(item => {
             const matchesFilter = item.name.toLowerCase().includes(filterText.toLowerCase()) ||
-                                item.username.toLowerCase().includes(filterText.toLowerCase());
-            const matchesStatus = statusFilter === 'all' || 
-                                (statusFilter === 'active' && item.active_status) || 
-                                (statusFilter === 'inactive' && !item.active_status);
+                item.username.toLowerCase().includes(filterText.toLowerCase());
+            const matchesStatus = statusFilter === 'all' ||
+                (statusFilter === 'active' && item.active_status) ||
+                (statusFilter === 'inactive' && !item.active_status);
             return matchesFilter && matchesStatus;
         });
     }, [Users, filterText, statusFilter]);
@@ -237,12 +237,12 @@ const UserMaster = () => {
             }
         };
 
-    return (
+        return (
             <div className="flex justify-between items-center">
                 <div className="flex items-center gap-8">
                     <div className="flex items-center gap-3">
-                <input
-                    type="text"
+                        <input
+                            type="text"
                             value={filterText}
                             onChange={e => setFilterText(e.target.value)}
                             placeholder="Search Users..."
@@ -259,36 +259,36 @@ const UserMaster = () => {
                     </div>
                     <div className="flex items-center gap-6">
                         <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                        type="radio"
-                        name="status"
-                        value="all"
-                        checked={statusFilter === 'all'}
-                        onChange={() => setStatusFilter('all')}
+                            <input
+                                type="radio"
+                                name="status"
+                                value="all"
+                                checked={statusFilter === 'all'}
+                                onChange={() => setStatusFilter('all')}
                                 className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                    />
+                            />
                             <span className="text-gray-700 text-base">All</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                        type="radio"
-                        name="status"
-                        value="active"
-                        checked={statusFilter === 'active'}
-                        onChange={() => setStatusFilter('active')}
+                            <input
+                                type="radio"
+                                name="status"
+                                value="active"
+                                checked={statusFilter === 'active'}
+                                onChange={() => setStatusFilter('active')}
                                 className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                    />
+                            />
                             <span className="text-gray-700 text-base">Active</span>
                         </label>
                         <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                        type="radio"
-                        name="status"
-                        value="inactive"
-                        checked={statusFilter === 'inactive'}
-                        onChange={() => setStatusFilter('inactive')}
+                            <input
+                                type="radio"
+                                name="status"
+                                value="inactive"
+                                checked={statusFilter === 'inactive'}
+                                onChange={() => setStatusFilter('inactive')}
                                 className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                    />
+                            />
                             <span className="text-gray-700 text-base">Inactive</span>
                         </label>
                     </div>
@@ -307,73 +307,74 @@ const UserMaster = () => {
     return (
         <div>
             <Home />
-            <div className="overflow-x-auto shadow-md absolute right-0 w-5/6 px-6 py-3">
-                <div className="flex justify-between items-center mb-4">
-                    <p className='text-2xl font-bold text-gray-700'>User Management</p>
-                    <div className="flex items-center gap-8">
-                        <div className="flex items-center gap-3">
-                            <input
-                                type="text"
-                                value={filterText}
-                                onChange={e => setFilterText(e.target.value)}
-                                placeholder="Search Users..."
-                                className="px-5 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-72 text-base"
-                            />
-                            {filterText && (
-                                            <button
-                                    onClick={handleClear}
-                                    className="px-5 py-2 text-white bg-red-600 hover:bg-red-700 rounded-lg text-base"
-                                >
-                                    Clear
-                                            </button>
-                            )}
+            <div className="overflow-x-auto shadow-md absolute top-16 right-0 w-5/6 h-[calc(100vh-64px)] px-6 pt-4 pb-0 flex flex-col">
+                <div className="flex-none">
+                    <div className="flex justify-between items-center mb-4">
+                        <p className='text-2xl font-bold text-gray-700'>User Management</p>
+                        <div className="flex items-center gap-8">
+                            <div className="flex items-center gap-3">
+                                <input
+                                    type="text"
+                                    value={filterText}
+                                    onChange={e => setFilterText(e.target.value)}
+                                    placeholder="Search Users..."
+                                    className="px-5 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 w-72 text-base"
+                                />
+                                {filterText && (
+                                    <button
+                                        onClick={handleClear}
+                                        className="px-5 py-2 text-white bg-red-600 hover:bg-red-700 rounded-lg text-base"
+                                    >
+                                        Clear
+                                    </button>
+                                )}
+                            </div>
+                            <div className="flex items-center gap-6">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="status"
+                                        value="all"
+                                        checked={statusFilter === 'all'}
+                                        onChange={() => setStatusFilter('all')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">All</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="status"
+                                        value="active"
+                                        checked={statusFilter === 'active'}
+                                        onChange={() => setStatusFilter('active')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">Active</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="status"
+                                        value="inactive"
+                                        checked={statusFilter === 'inactive'}
+                                        onChange={() => setStatusFilter('inactive')}
+                                        className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+                                    />
+                                    <span className="text-gray-700 text-base">Inactive</span>
+                                </label>
+                            </div>
+                            <button
+                                onClick={handleAddClick}
+                                type="button"
+                                className="px-6 py-2 mx-2 text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-base"
+                            >
+                                Add User
+                            </button>
                         </div>
-                        <div className="flex items-center gap-6">
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="status"
-                                    value="all"
-                                    checked={statusFilter === 'all'}
-                                    onChange={() => setStatusFilter('all')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                                />
-                                <span className="text-gray-700 text-base">All</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="status"
-                                    value="active"
-                                    checked={statusFilter === 'active'}
-                                    onChange={() => setStatusFilter('active')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                                />
-                                <span className="text-gray-700 text-base">Active</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="status"
-                                    value="inactive"
-                                    checked={statusFilter === 'inactive'}
-                                    onChange={() => setStatusFilter('inactive')}
-                                    className="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
-                                />
-                                <span className="text-gray-700 text-base">Inactive</span>
-                            </label>
-                        </div>
-                                                <button
-                            onClick={handleAddClick}
-                            type="button"
-                            className="px-6 py-2 mx-2 text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:outline-none focus:ring-green-300 font-medium rounded-lg text-base"
-                        >
-                            Add User
-                        </button>
                     </div>
                 </div>
-                
-                <div className="overflow-y-auto max-h-[calc(100vh-250px)]">
+                <div className="flex-1 overflow-auto">
                     <DataTable
                         columns={columns}
                         data={filteredItems}
@@ -414,14 +415,14 @@ const UserMaster = () => {
                     />
                 </div>
 
-                <UserForm 
-                    isOpen={isPopupOpen} 
-                    onClose={handleClosePopup} 
-                    onSubmit={handleFormSubmit} 
-                    error={error} 
-                    dropdownValues={dropdownValues} 
+                <UserForm
+                    isOpen={isPopupOpen}
+                    onClose={handleClosePopup}
+                    onSubmit={handleFormSubmit}
+                    error={error}
+                    dropdownValues={dropdownValues}
                 />
-                
+
                 {selectedUser && (
                     <UserInfoPopup
                         isOpen={true}
